@@ -50,7 +50,7 @@ pub fn search(init: std.process.Init) !void {
 pub fn travers(gpa: std.mem.Allocator, io: std.Io, text: []const u8, dir_paths: [][]const u8, data_map: *std.StringArrayHashMapUnmanaged([]Matched)) !void {
     for (dir_paths) |dir_path| {
         var matched_list = std.ArrayList(Matched).empty;
-        const root_dir = try std.Io.Dir.openDirAbsolute(io, dir_path, .{ .iterate = true });
+        const root_dir = try std.Io.Dir.openDirAbsolute(io, dir_path, .{ .iterate = true, .follow_symlinks = false });
         defer root_dir.close(io);
 
         var walker = try root_dir.walk(gpa);

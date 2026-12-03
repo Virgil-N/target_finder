@@ -326,120 +326,124 @@ pub fn content() !?dvui.App.Result {
         for (0..len) |index| {
             const item = result_map.entries.slice().get(index);
 
-            // .default_expanded = false 会导致未内容渲染
+            // .default_expanded = false 会导致内容未渲染
             if (dvui.expander(@src(), item.key, .{ .default_expanded = true }, .{ .id_extra = index, .expand = .horizontal, .font = .{ .size = 12 } })) {
-                var grid = dvui.grid(@src(), .{}, .{ .border = .all(0), .expand = .horizontal, .id_extra = index });
-                defer grid.deinit();
 
-                for (0..item.value.len) |row| {
-                    {
-                        var cell = grid.cell(.{ .row = row, .col = 0 }, .{
-                            .expand = .both,
-                        });
-                        defer cell.deinit();
+                // 测试最大宽度，需要将expander最大宽度设为父元素宽度
+                {
+                    var bb = dvui.box(@src(), .{}, .{ .expand = .both });
+                    defer bb.deinit();
 
-                        var cache = dvui.cacheSize(@src(), .{}, .{
-                            .id_extra = row,
-                            .expand = .both,
-                        });
-                        defer cache.deinit();
+                    dvui.label(@src(), "{d} - {s}\n", .{ 1, "hjhfjdfhjjh" }, .{ .expand = .both, .min_size_content = .{ .w = 100, .h = 18 }, .max_size_content = .height(18), .gravity_y = 0.5, .border = .all(0.5) });
+                }
 
-                        if (cache.uncached()) {
-                            dvui.label(@src(), "{d} - {s}\n", .{ row, item.value[row].path }, .{
-                                .expand = .both,
-                                .min_size_content = .{ .w = 100, .h = 18 },
-                                .max_size_content = .height(18),
-                                .gravity_y = 0.5,
-                            });
-                        }
-                    }
-                    {
-                        var cell = grid.cell(.{ .row = row, .col = 1, .col_resizable = false }, .{ .padding = .{ .x = 12, .w = 12 } });
-                        defer cell.deinit();
+                {
+                    var grid = dvui.grid(@src(), .{}, .{ .border = .all(0), .expand = .horizontal, .id_extra = index });
+                    defer grid.deinit();
 
-                        var cache = dvui.cacheSize(@src(), .{}, .{ .id_extra = row, .expand = .both, .gravity_y = 0.5 });
-                        defer cache.deinit();
+                    for (0..item.value.len) |row| {
+                        {
+                            var cell = grid.cell(.{ .row = row, .col = 0 }, .{ .expand = .both, .border = .all(1) });
+                            defer cell.deinit();
 
-                        const icon_type = switch (item.value[row].kind) {
-                            .directory => .{ "folder", dvui.entypo.folder },
-                            .file => .{ "documents", dvui.entypo.documents },
-                            else => .{ "emoji_neutral", dvui.entypo.emoji_neutral },
-                        };
-
-                        if (cache.uncached()) {
-                            dvui.icon(@src(), icon_type.@"0", icon_type.@"1", .{}, .{ .id_extra = row, .max_size_content = .size(.{ .w = 14, .h = 14 }), .min_size_content = .{ .w = 14, .h = 14 }, .corners = .round(14), .gravity_y = 0.5 });
-                        }
-                    }
-                    {
-                        var cell = grid.cell(.{ .row = row, .col = 2, .col_resizable = false }, .{ .padding = .{ .x = 4, .w = 4 } });
-                        defer cell.deinit();
-
-                        var cache = dvui.cacheSize(@src(), .{}, .{ .id_extra = row, .expand = .both, .gravity_y = 0.5 });
-                        defer cache.deinit();
-
-                        if (cache.uncached()) { // 里面套一层box会导致内容在滚动的时候不显示，停止滚动的时候才显示
-                            // var icon_box = dvui.box(@src(), .{ .dir = .horizontal, .equal_space = true }, .{ .gravity_y = 0.5 });
-                            // defer icon_box.deinit();
-
-                            if (dvui.buttonIcon(@src(), "copy", dvui.entypo.copy, .{}, .{}, .{
+                            var cache = dvui.cacheSize(@src(), .{}, .{
                                 .id_extra = row,
-                                .max_size_content = .size(.{ .w = 14, .h = 14 }),
-                                .min_size_content = .{ .w = 14, .h = 14 },
-                                .corners = .round(14),
-                                .gravity_y = 0.5,
-                            })) {
-                                std.debug.print("点击了拷贝按钮\n", .{});
-                                dvui.clipboardTextSet(item.value[row].path);
+                                .expand = .both,
+                            });
+                            defer cache.deinit();
+
+                            if (cache.uncached()) {
+                                dvui.label(@src(), "{d} - {s}\n", .{ row, item.value[row].path }, .{ .expand = .both, .min_size_content = .{ .w = 100, .h = 18 }, .max_size_content = .height(18), .gravity_y = 0.5, .border = .all(0.5) });
                             }
                         }
-                    }
-                    {
-                        var cell = grid.cell(.{ .row = row, .col = 3, .col_resizable = false }, .{ .padding = .{ .x = 4, .w = 12 } });
-                        defer cell.deinit();
+                        {
+                            var cell = grid.cell(.{ .row = row, .col = 1, .col_resizable = false }, .{ .padding = .{ .x = 12, .w = 12 } });
+                            defer cell.deinit();
 
-                        var cache = dvui.cacheSize(@src(), .{}, .{ .id_extra = row, .expand = .both, .gravity_y = 0.5 });
-                        defer cache.deinit();
+                            var cache = dvui.cacheSize(@src(), .{}, .{ .id_extra = row, .expand = .both, .gravity_y = 0.5 });
+                            defer cache.deinit();
 
-                        if (cache.uncached()) {
-                            if (dvui.buttonIcon(@src(), "arrow_right", dvui.entypo.arrow_right, .{}, .{}, .{
-                                .id_extra = row,
-                                .max_size_content = .size(.{ .w = 14, .h = 14 }),
-                                .min_size_content = .{ .w = 14, .h = 14 },
-                                .corners = .round(14),
-                                .gravity_y = 0.5,
-                            })) {
-                                std.debug.print("点击了打开按钮\n", .{});
+                            const icon_type = switch (item.value[row].kind) {
+                                .directory => .{ "folder", dvui.entypo.folder },
+                                .file => .{ "documents", dvui.entypo.documents },
+                                else => .{ "emoji_neutral", dvui.entypo.emoji_neutral },
+                            };
 
-                                const current_target = try std.zig.system.resolveTargetQuery(dvui.io, try std.Target.Query.parse(.{}));
+                            if (cache.uncached()) {
+                                dvui.icon(@src(), icon_type.@"0", icon_type.@"1", .{}, .{ .id_extra = row, .max_size_content = .size(.{ .w = 14, .h = 14 }), .min_size_content = .{ .w = 14, .h = 14 }, .corners = .round(14), .gravity_y = 0.5 });
+                            }
+                        }
+                        {
+                            var cell = grid.cell(.{ .row = row, .col = 2, .col_resizable = false }, .{ .padding = .{ .x = 4, .w = 4 } });
+                            defer cell.deinit();
 
-                                var cmd: []const u8 = undefined;
+                            var cache = dvui.cacheSize(@src(), .{}, .{ .id_extra = row, .expand = .both, .gravity_y = 0.5 });
+                            defer cache.deinit();
 
-                                // 如果是文件则使用文件所在的目录路径
-                                var directory_path = if (std.mem.cutScalarLast(u8, item.value[row].path, '/')) |v| v.@"0" else "";
-                                var splat = "/";
+                            if (cache.uncached()) { // 里面套一层box会导致内容在滚动的时候不显示，停止滚动的时候才显示
+                                // var icon_box = dvui.box(@src(), .{ .dir = .horizontal, .equal_space = true }, .{ .gravity_y = 0.5 });
+                                // defer icon_box.deinit();
 
-                                if (current_target.os.tag.isDarwin()) {
-                                    cmd = "/usr/bin/open";
-                                } else if (current_target.os.tag.isBSD()) {
-                                    cmd = "xdg-open";
-                                } else if (std.mem.eql(u8, current_target.os.tag.exeFileExt(std.Target.Cpu.Arch.x86_64), ".exe")) {
-                                    cmd = "C:\\Windows\\explorer.exe";
-                                    directory_path = if (std.mem.cutScalarLast(u8, item.value[row].path, '\\')) |v| v.@"0" else "";
-                                    splat = "\\";
-                                } else {
-                                    cmd = "";
+                                if (dvui.buttonIcon(@src(), "copy", dvui.entypo.copy, .{}, .{}, .{
+                                    .id_extra = row,
+                                    .max_size_content = .size(.{ .w = 14, .h = 14 }),
+                                    .min_size_content = .{ .w = 14, .h = 14 },
+                                    .corners = .round(14),
+                                    .gravity_y = 0.5,
+                                })) {
+                                    std.debug.print("点击了拷贝按钮\n", .{});
+                                    dvui.clipboardTextSet(item.value[row].path);
                                 }
+                            }
+                        }
+                        {
+                            var cell = grid.cell(.{ .row = row, .col = 3, .col_resizable = false }, .{ .padding = .{ .x = 4, .w = 12 } });
+                            defer cell.deinit();
 
-                                const absolute_path = try gpa.alloc(u8, item.key.len + 1 + directory_path.len);
+                            var cache = dvui.cacheSize(@src(), .{}, .{ .id_extra = row, .expand = .both, .gravity_y = 0.5 });
+                            defer cache.deinit();
 
-                                @memcpy(absolute_path[0..item.key.len], item.key);
-                                @memcpy(absolute_path[item.key.len .. item.key.len + 1], splat);
-                                @memcpy(absolute_path[item.key.len + 1 ..], directory_path);
+                            if (cache.uncached()) {
+                                if (dvui.buttonIcon(@src(), "arrow_right", dvui.entypo.arrow_right, .{}, .{}, .{
+                                    .id_extra = row,
+                                    .max_size_content = .size(.{ .w = 14, .h = 14 }),
+                                    .min_size_content = .{ .w = 14, .h = 14 },
+                                    .corners = .round(14),
+                                    .gravity_y = 0.5,
+                                })) {
+                                    std.debug.print("点击了打开按钮\n", .{});
 
-                                std.debug.print("{s} ||| {s}\n--{s}\n", .{ item.value[row].path, directory_path, absolute_path });
+                                    const current_target = try std.zig.system.resolveTargetQuery(dvui.io, try std.Target.Query.parse(.{}));
 
-                                var child = try std.process.spawn(dvui.io, .{ .argv = &.{ cmd, absolute_path } });
-                                _ = try child.wait(dvui.io);
+                                    var cmd: []const u8 = undefined;
+
+                                    // 如果是文件则使用文件所在的目录路径
+                                    var directory_path = if (std.mem.cutScalarLast(u8, item.value[row].path, '/')) |v| v.@"0" else "";
+                                    var splat = "/";
+
+                                    if (current_target.os.tag.isDarwin()) {
+                                        cmd = "/usr/bin/open";
+                                    } else if (current_target.os.tag.isBSD()) {
+                                        cmd = "xdg-open";
+                                    } else if (std.mem.eql(u8, current_target.os.tag.exeFileExt(std.Target.Cpu.Arch.x86_64), ".exe")) {
+                                        cmd = "C:\\Windows\\explorer.exe";
+                                        directory_path = if (std.mem.cutScalarLast(u8, item.value[row].path, '\\')) |v| v.@"0" else "";
+                                        splat = "\\";
+                                    } else {
+                                        cmd = "";
+                                    }
+
+                                    const absolute_path = try gpa.alloc(u8, item.key.len + 1 + directory_path.len);
+
+                                    @memcpy(absolute_path[0..item.key.len], item.key);
+                                    @memcpy(absolute_path[item.key.len .. item.key.len + 1], splat);
+                                    @memcpy(absolute_path[item.key.len + 1 ..], directory_path);
+
+                                    std.debug.print("{s} ||| {s}\n--{s}\n", .{ item.value[row].path, directory_path, absolute_path });
+
+                                    var child = try std.process.spawn(dvui.io, .{ .argv = &.{ cmd, absolute_path } });
+                                    _ = try child.wait(dvui.io);
+                                }
                             }
                         }
                     }
